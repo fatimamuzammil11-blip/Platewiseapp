@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#2d6a4f">
+<title>PlateWise – Make Every Plate Count</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  :root {
+    --green-900: #1b4332; --green-700: #2d6a4f; --green-500: #40916c;
+    --green-300: #74c69d; --green-100: #d8f3dc; --cream: #fefae0;
+    --amber: #e9a825; --coral: #e76f51; --ink: #1a2e24; --muted: #5c7268;
+    --card: #ffffff; --shadow: 0 4px 20px rgba(27,67,50,.10);
+  }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--cream); color: var(--ink); line-height: 1.5;
+    max-width: 480px; margin: 0 auto; min-height: 100vh;
+    padding-bottom: 84px; position: relative; overflow-x: hidden;
+  }
+  /* ---------- HEADER ---------- */
+  header {
+    background: linear-gradient(135deg, var(--green-700), var(--green-500));
+    color: #fff; padding: 22px 20px 26px; border-radius: 0 0 26px 26px;
+    box-shadow: var(--shadow); position: relative; overflow: hidden;
+  }
+  header::after {
+    content: "🥗"; position: absolute; right: -10px; bottom: -14px;
+    font-size: 90px; opacity: .12; transform: rotate(-12deg);
+  }
+  .logo { font-size: 26px; font-weight: 800; letter-spacing: -.5px; }
+  .logo span { color: var(--green-100); }
+  .tagline { font-size: 13px; opacity: .9; margin-top: 3px; font-weight: 500; }
+  /* ---------- CARDS ---------- */
+  .screen { display: none; padding: 18px 16px; animation: fade .35s ease; }
+  .screen.active { display: block; }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px);} to { opacity: 1; transform: none;} }
+  .card {
+    background: var(--card); border-radius: 18px; padding: 18px;
+    box-shadow: var(--shadow); margin-bottom: 14px;
+  }
+  .card h2 { font-size: 17px; color: var(--green-900); margin-bottom: 8px; }
+  .card p { font-size: 14px; color: var(--muted); }
+  /* ---------- HERO STAT ---------- */
+  .hero-stat {
+    background: linear-gradient(135deg, var(--green-900), var(--green-700));
+    color: #fff; border-radius: 20px; padding: 24px 20px; margin-bottom: 14px;
+    text-align: center; box-shadow: var(--shadow);
+  }
+  .hero-stat .big { font-size: 44px; font-weight: 800; line-height: 1; }
+  .hero-stat .sub { font-size: 14px; opacity: .9; margin-top: 8px; }
+  .hero-stat .src { font-size: 11px; opacity: .65; margin-top: 6px; }
+  /* ---------- QUICK ACTIONS ---------- */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .action-btn {
+    background: var(--card); border: 2px solid transparent; border-radius: 16px;
+    padding: 18px 12px; text-align: center; cursor: pointer;
+    box-shadow: var(--shadow); transition: transform .15s, border-color .15s;
+    font-family: inherit;
+  }
+  .action-btn:active { transform: scale(.96); }
+  .action-btn .ico { font-size: 30px; display: block; margin-bottom: 6px; }
+  .action-btn .lbl { font-size: 13px; font-weight: 700; color: var(--green-900); }
+  /* ---------- PORTION GUIDE ---------- */
+  .portion-row {
+    display: flex; align-items: center; gap: 14px; padding: 14px 0;
+    border-bottom: 1px solid var(--green-100);
+  }
+  .portion-row:last-child { border-bottom: none; }
+  .portion-plate {
+    width: 46px; height: 46px; border-radius: 50%; flex-shrink: 0;
+    background: var(--green-100); display: grid; place-items: center;
+    font-size: 22px;
+  }
+  .portion-row .txt strong { display: block; font-size: 14px; color: var(--green-900); }
+  .portion-row .txt span { font-size: 12.5px; color: var(--muted); }
+  /* ---------- BADGES / STREAK ---------- */
+  .streak-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    background: var(--green-100); border-radius: 16px; padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .streak-bar .flame { font-size: 28px; }
+  .streak-bar .info { flex: 1; margin-left: 12px; }
+  .streak-bar .info b { color: var(--green-900); font-size: 16px; }
+  .streak-bar .info small { display: block; color: var(--muted); font-size: 12px; }
+  .btn-primary {
+    background: var(--green-700); color: #fff; border: none; border-radius: 14px;
+    padding: 15px; font-size: 15px; font-weight: 700; width: 100%;
+    cursor: pointer; font-family: inherit; transition: transform .15s, background .2s;
+  }
+  .btn-primary:active { transform: scale(.97); background: var(--green-900); }
+  .btn-ghost {
+    background: transparent; color: var(--green-700); border: 2px solid var(--green-300);
+    border-radius: 14px; padding: 13px; font-size: 14px; font-weight: 700;
+    width: 100%; cursor: pointer; font-family: inherit; margin-top: 10px;
+  }
+  /* ---------- QUIZ ---------- */
+  .quiz-q { font-size: 16px; font-weight: 700; color: var(--green-900); margin-bottom: 4px; }
+  .quiz-progress { font-size: 12px; color: var(--muted); margin-bottom: 14px; }
+  .quiz-option {
+    display: block; width: 100%; text-align: left; background: #f4f9f5;
+    border: 2px solid var(--green-100); border-radius: 14px; padding: 14px 16px;
+    font-size: 14px; font-family: inherit; color: var(--ink); margin-bottom: 10px;
+    cursor: pointer; transition: all .2s; font-weight: 500;
+  }
+  .quiz-option:active { transform: scale(.98); }
+  .quiz-option.correct { background: var(--green-100); border-color: var(--green-500); }
+  .quiz-option.wrong { background: #fde4de; border-color: var(--coral); }
+  .quiz-option:disabled { cursor: default; }
+  .quiz-feedback { font-size: 13px; padding: 12px; border-radius: 12px; margin-top: 4px; display: none; }
+  .quiz-feedback.show { display: block; animation: fade .3s; }
+  /* ---------- TRACKER ---------- */
+  .tracker-plate {
+    width: 150px; height: 150px; border-radius: 50%; margin: 10px auto 18px;
+    background: conic-gradient(var(--green-500) var(--pct, 0%), var(--green-100) 0);
+    display: grid; place-items: center; position: relative;
+    box-shadow: inset 0 0 0 2px #fff, var(--shadow);
+  }
+  .tracker-plate::after {
+    content: ""; position: absolute; inset: 14px; border-radius: 50%;
+    background: #fff;
+  }
+  .tracker-inner {
+    position: relative; z-index: 1; text-align: center;
+  }
+  .tracker-inner .pct { font-size: 30px; font-weight: 800; color: var(--green-700); }
+  .tracker-inner small { font-size: 11px; color: var(--muted); display: block; }
+  input[type=range] {
+    width: 100%; height: 8px; border-radius: 8px; appearance: none;
+    background: var(--green-100); outline: none; margin: 10px 0;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    appearance: none; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--green-700); border: 3px solid #fff;
+    box-shadow: 0 2px 8px rgba(0,0,0,.2); cursor: pointer;
+  }
+  .t-slider-labels { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 16px; }
+  /* ---------- BOTTOM NAV ---------- */
+  nav {
+    position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 100%; max-width: 480px; background: #fff;
+    display: flex; justify-content: space-around; padding: 10px 0 14px;
+    box-shadow: 0 -4px 20px rgba(27,67,50,.10); border-radius: 22px 22px 0 0; z-index: 100;
+  }
+  .nav-item {
+    background: none; border: none; font-family: inherit; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 3px;
+    color: var(--muted); font-size: 10.5px; font-weight: 600; flex: 1;
+    transition: color .2s;
+  }
+  .nav-item .n-ico { font-size: 20px; transition: transform .2s; }
+  .nav-item.active { color: var(--green-700); }
+  .nav-item.active .n-ico { transform: translateY(-2px) scale(1.1); }
+  /* ---------- MISC ---------- */
+  .pill {
+    display: inline-block; background: var(--green-100); color: var(--green-900);
+    font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px;
+  }
+  .toast {
+    position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--green-900); color: #fff; padding: 12px 22px; border-radius: 30px;
+    font-size: 13px; font-weight: 600; opacity: 0; pointer-events: none;
+    transition: all .3s; z-index: 200; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .tip-box {
+    border-left: 4px solid var(--amber); background: #fdf6e3;
+    border-radius: 10px; padding: 12px 14px; font-size: 13px; color: #6b5520;
+    margin-top: 12px;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">Plate<span>Wise</span></div>
+  <div class="tagline">Make every plate count 🍽️</div>
+</header>
+
+<!-- ============ HOME ============ -->
+<section id="home" class="screen active">
+  <div class="hero-stat">
+    <div class="big" id="wasteCounter">0</div>
+    <div class="sub">pounds of food wasted daily in U.S. school cafeterias</div>
+    <div class="src">Source: USDA / World Wildlife Fund</div>
+  </div>
+
+  <div class="card">
+    <h2>Why it matters</h2>
+    <p>That's roughly 40% of the food served. Every plate you save helps save water, energy, money and keeps waste out of landfills.</p>
+    <div class="tip-box">💡 <strong>Small choices add up.</strong> You don't have to be perfect — just a little wiser.</div>
+  </div>
+
+  <div class="grid2">
+    <button class="action-btn" onclick="go('portion')">
+      <span class="ico">🍽️</span><span class="lbl">Portion Guide</span>
+    </button>
+    <button class="action-btn" onclick="go('quiz')">
+      <span class="ico">🧠</span><span class="lbl">Take Quiz</span>
+    </button>
+    <button class="action-btn" onclick="go('tracker')">
+      <span class="ico">📊</span><span class="lbl">Track My Plate</span>
+    </button>
+    <button class="action-btn" onclick="go('tips')">
+      <span class="ico">✨</span><span class="lbl">Daily Tips</span>
+    </button>
+  </div>
+</section>
+
+<!-- ============ PORTION GUIDE ============ -->
+<section id="portion" class="screen">
+  <div class="card">
+    <h2>The Wise Plate Guide 🍽️</h2>
+    <p>Imagine your tray divided in quarters. Here's a simple, balanced way to fill it — eat what you enjoy, take only what you'll finish.</p>
+  </div>
+
+  <div class="card">
+    <div class="portion-row">
+      <div class="portion-plate">🥦</div>
+      <div class="txt"><strong>½ — Veggies & Fruit</strong><span>Half your tray. Colorful, filling, fiber-rich.</span></div>
+    </div>
+    <div class="portion-row">
+      <div class="portion-plate">🍗</div>
+      <div class="txt"><strong>¼ — Protein</strong><span>Chicken, beans, eggs, fish — a palm-sized portion.</span></div>
+    </div>
+    <div class="portion-row">
+      <div class="portion-plate">🍚</div>
+      <div class="txt"><strong>¼ — Grains</strong><span>Rice, bread, pasta — about a cupped-handful.</span></div>
+    </div>
+    <div class="portion-row">
+      <div class="portion-plate">🥛</div>
+      <div class="txt"><strong>On the side — Dairy</strong><span>Milk or yogurt. Grab only if you'll drink it.</span></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>3 rules of thumb</h2>
+    <p>1. <strong>Start small</strong> — you can always go back for seconds.<br><br>
+       2. <strong>Eat what you take</strong> — taste before you pile on.<br><br>
+       3. <strong>Not sure?</strong> Take half a scoop first. No shame in trying.</p>
+  </div>
+</section>
+
+<!-- ============ QUIZ ============ -->
+<section id="quiz" class="screen">
+  <div class="card">
+    <div class="quiz-progress" id="quizProgress">Question 1 of 5</div>
+    <div class="quiz-q" id="quizQ"></div>
+    <div id="quizOptions"></div>
+    <div class="quiz-feedback" id="quizFeedback"></div>
+    <button class="btn-primary" id="quizNext" style="display:none;margin-top:14px;" onclick="nextQuestion()">Next →</button>
+  </div>
+</section>
+
+<!-- ============ TRACKER ============ -->
+<section id="tracker" class="screen">
+  <div class="streak-bar">
+    <div class="flame">🔥</div>
+    <div class="info"><b id="streakCount">1-day streak</b><small>Keep it going — log today!</small></div>
+  </div>
+
+  <div class="card">
+    <h2>How much did you leave today?</h2>
+    <p style="margin-bottom:6px;">Slide to estimate leftovers on your plate.</p>
+
+    <div class="tracker-plate" id="trackerPlate" style="--pct:0%">
+      <div class="tracker-inner">
+        <div class="pct" id="pctText">0%</div>
+        <small>leftover</small>
+      </div>
+    </div>
+
+    <input type="range" min="0" max="100" value="0" id="wasteSlider">
+    <div class="t-slider-labels"><span>Clean plate ✨</span><span>Lots left</span></div>
+
+    <button class="btn-primary" onclick="logDay()">Log Today's Plate</button>
+  </div>
+
+  <div class="card">
+    <h2>Your impact so far</h2>
+    <p id="impactText">Log a plate to see how much food you've kept from the trash. Even small saves matter.</p>
+    <div class="tip-box">🌱 <strong>Fun fact:</strong> Saving just 1 oz of food per day keeps ~23 lbs of waste out of landfills each year.</div>
+  </div>
+</section>
+
+<!-- ============ TIPS ============ -->
+<section id="tips" class="screen">
+  <div class="card">
+    <h2>Today's Wise Tip ✨</h2>
+    <p id="dailyTip" style="font-size:15px;color:var(--ink);font-weight:500;"></p>
+  </div>
+  <div class="card">
+    <h2>More quick tips</h2>
+    <p>• <strong>Sip, don't skip.</strong> Only grab a milk if you'll drink it.<br><br>
+       • <strong>Feeling adventurous?</strong> Ask for a taste of something new before committing.<br><br>
+       • <strong>Share with a friend.</strong> Half a serving too much? Split it — nothing goes to waste.<br><br>
+       • <strong>Pack it up.</strong> Some schools allow you to bring home a fruit for later.<br><br>
+       • <strong>No shame in leftovers.</strong> If you're full, you're full. Just take a little less next time.</p>
+  </div>
+  <button class="btn-ghost" onclick="randomTip()">🎲 Give me another tip</button>
+</section>
+
+<!-- ============ BOTTOM NAV ============ -->
+<nav>
+  <button class="nav-item active" data-screen="home" onclick="go('home')"><span class="n-ico">🏠</span>Home</button>
+  <button class="nav-item" data-screen="portion" onclick="go('portion')"><span class="n-ico">🍽️</span>Portions</button>
+  <button class="nav-item" data-screen="quiz" onclick="go('quiz')"><span class="n-ico">🧠</span>Quiz</button>
+  <button class="nav-item" data-screen="tracker" onclick="go('tracker')"><span class="n-ico">📊</span>Track</button>
+  <button class="nav-item" data-screen="tips" onclick="go('tips')"><span class="n-ico">✨</span>Tips</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ---------- NAVIGATION ---------- */
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n =>
+    n.classList.toggle('active', n.dataset.screen === id));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (id === 'quiz' && !quizStarted) initQuiz();
+}
+
+/* ---------- TOAST ---------- */
+let toastTimer;
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ---------- HOME COUNTER ---------- */
+let target = 530000, current = 0;
+function animateCounter() {
+  const step = target / 60;
+  const iv = setInterval(() => {
+    current += step;
+    if (current >= target) { current = target; clearInterval(iv); }
+    document.getElementById('wasteCounter').textContent =
+      Math.floor(current).toLocaleString();
+  }, 20);
+}
+animateCounter();
+
+/* ---------- QUIZ ---------- */
+const quizData = [
+  { q: "What portion of your tray should be veggies & fruit?",
+    opts: ["¼", "½", "¾", "All of it"], correct: 1,
+    why: "Half your tray — colorful and filling, and it helps you feel full with fewer leftovers." },
+  { q: "You're not sure if you'll like the new pasta dish. What's the wisest move?",
+    opts: ["Take a full scoop anyway", "Skip lunch", "Ask for a small taste first", "Load up on 2 servings"], correct: 2,
+    why: "A small taste helps you decide — so you don't waste a full scoop you don't enjoy." },
+  { q: "True or false: Leaving food on your plate makes you a bad person.",
+    opts: ["True", "False"], correct: 1,
+    why: "False! PlateWise is about small improvements, not perfection. No shame — just wiser choices next time." },
+  { q: "Which is the BEST way to reduce cafeteria waste?",
+    opts: ["Take less to start, go back for seconds", "Take everything, throw away what you don't want", "Only eat snacks", "Skip lunch entirely"], correct: 0,
+    why: "Start small — you can always get more, but you can't un-take what you already piled on." },
+  { q: "Roughly what percent of food served in U.S. schools ends up wasted?",
+    opts: ["About 5%", "About 15%", "About 40%", "About 80%"], correct: 2,
+    why: "Around 40% — that's a lot! Even small daily choices make a huge difference." }
+];
+let qIndex = 0, qScore = 0, quizStarted = false, answered = false;
+
+function initQuiz() {
+  quizStarted = true; qIndex = 0; qScore = 0; renderQuestion();
+}
+function renderQuestion() {
+  answered = false;
+  const item = quizData[qIndex];
+  document.getElementById('quizProgress').textContent =
+    `Question ${qIndex + 1} of ${quizData.length}`;
+  document.getElementById('quizQ').textContent = item.q;
+  document.getElementById('quizFeedback').classList.remove('show');
+  document.getElementById('quizNext').style.display = 'none';
+  const wrap = document.getElementById('quizOptions');
+  wrap.innerHTML = '';
+  item.opts.forEach((opt, i) => {
+    const b = document.createElement('button');
+    b.className = 'quiz-option';
+    b.textContent = opt;
+    b.onclick = () => answer(i, b);
+    wrap.appendChild(b);
+  });
+}
+function answer(i, btn) {
+  if (answered) return;
+  answered = true;
+  const item = quizData[qIndex];
+  const buttons = document.querySelectorAll('.quiz-option');
+  buttons.forEach((b, idx) => {
+    b.disabled = true;
+    if (idx === item.correct) b.classList.add('correct');
+  });
+  const fb = document.getElementById('quizFeedback');
+  if (i === item.correct) {
+    qScore++;
+    fb.innerHTML = '✅ <strong>Correct!</strong> ' + item.why;
+    fb.style.background = 'var(--green-100)'; fb.style.color = 'var(--green-900)';
+  } else {
+    btn.classList.add('wrong');
+    fb.innerHTML = '💡 ' + item.why;
+    fb.style.background = '#fdf6e3'; fb.style.color = '#6b5520';
+  }
+  fb.classList.add('show');
+  const next = document.getElementById('quizNext');
+  next.style.display = 'block';
+  next.textContent = qIndex < quizData.length - 1 ? 'Next →' : 'See Results 🎉';
+}
+function nextQuestion() {
+  if (qIndex < quizData.length - 1) {
+    qIndex++; renderQuestion();
+  } else {
+    showResults();
+  }
+}
+function showResults() {
+  const card = document.getElementById('quiz').querySelector('.card');
+  const pct = Math.round((qScore / quizData.length) * 100);
+  let msg = pct >= 80 ? "🌟 PlateWise Pro! You really get it." :
+            pct >= 50 ? "👍 Nice work! A few small tweaks and you're set." :
+            "🌱 Great start! Revisit the Portion Guide anytime.";
+  card.innerHTML = `
+    <div style="text-align:center;padding:10px 0;">
+      <div style="font-size:52px;">${pct >= 80 ? '🏆' : pct >= 50 ? '👏' : '🌱'}</div>
+      <h2 style="margin:10px 0 4px;">You scored ${qScore}/${quizData.length}</h2>
+      <p style="margin-bottom:16px;">${msg}</p>
+      <button class="btn-primary" onclick="initQuiz();document.getElementById('quiz').querySelector('.card').innerHTML=quizTemplate;">Try Again</button>
+    </div>`;
+  // store template to restore
+  if (!quizTemplate) quizTemplate = document.createElement('div').innerHTML;
+}
+// capture original template on first load
+let quizTemplate = document.getElementById('quiz').querySelector('.card').innerHTML;
+
+/* ---------- TRACKER ---------- */
+const slider = document.getElementById('wasteSlider');
+const plate = document.getElementById('trackerPlate');
+const pctText = document.getElementById('pctText');
+let savedOz = 0, streak = 1;
+
+slider.addEventListener('input', () => {
+  const v = +slider.value;
+  plate.style.setProperty('--pct', v + '%');
+  pctText.textContent = v + '%';
+  pctText.style.color = v < 25 ? 'var(--green-700)' : v < 60 ? 'var(--amber)' : 'var(--coral)';
+});
+
+function logDay() {
+  const v = +slider.value;
+  const saved = Math.round((100 - v) * 0.05 * 10) / 10; // oz saved (approx)
+  savedOz += saved;
+  streak++;
+  document.getElementById('streakCount').textContent = streak + '-day streak';
+  const impact = document.getElementById('impactText');
+  const lbs = (savedOz / 16).toFixed(2);
+  impact.innerHTML = `You've logged <strong>${streak - 1} day${streak-1>1?'s':''}</strong> and kept roughly <strong>${lbs} lbs</strong> of food from going to waste. That's water, energy and money saved! 💚`;
+  toast(v < 20 ? "🌟 Clean plate champ!" : v < 50 ? "👏 Nice — every bite saved counts!" : "🌱 Thanks for logging. Tomorrow's a fresh start!");
+  slider.value = 0;
+  plate.style.setProperty('--pct', '0%');
+  pctText.textContent = '0%';
+  pctText.style.color = 'var(--green-700)';
+}
+
+/* ---------- TIPS ---------- */
+const tips = [
+  "Take half a scoop first — you can always go back for seconds, but you can't un-take food.",
+  "Eat the foods you love first while they're hot. Cold food is more likely to end up in the trash.",
+  "Grab a fruit you'll actually eat later — apples and bananas make great after-school snacks.",
+  "If you're not very hungry today, ask for a smaller portion. It's always OK to take less.",
+  "Sit with friends and take your time — slower eating means you notice when you're full.",
+  "Milk is one of the most wasted cafeteria items. Take one only if you plan to drink it.",
+  "Curious about a new dish? Ask a friend who's tried it — or take a small taste scoop first.",
+  "Finished early? Stack your tray and recycle what you can — clean trays help the whole cafeteria.",
+  "If you're full, you're full. No shame — just remember this portion size next time.",
+  "Pack an extra piece of fruit or sealed snack to bring home if your school allows it."
+];
+function randomTip() {
+  const el = document.getElementById('dailyTip');
+  let t;
+  do { t = tips[Math.floor(Math.random() * tips.length)]; } while (t === el.textContent);
+  el.textContent = t;
+  el.style.animation = 'none';
+  requestAnimationFrame(() => el.style.animation = 'fade .4s ease');
+  toast("Fresh tip served! ✨");
+}
+// seed tip by day so it feels "daily"
+document.getElementById('dailyTip').textContent = tips[new Date().getDate() % tips.length];
+</script>
+</body>
+</html>
